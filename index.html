@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#E4EBF0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="R4P Pitch">
+<title>R4P Pitch</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --nebbia:#E4EBF0;
+  --carta:#F5F8FA;
+  --inchiostro:#0D2136;
+  --acciaio:#4F6274;
+  --linea:#BFCCD7;
+  --azzurro:#2E7DD1;
+  --alga:#0F9F86;
+  --alga-t:#0B7A68;
+  --boa:#F2542D;
+  --boa-t:#C23A16;
+  --f:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--nebbia);color:var(--inchiostro);
+  font-family:var(--f);font-size:16px;line-height:1.45;
+  min-height:100vh;display:flex;flex-direction:column;
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--azzurro);outline-offset:2px}
+
+header{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:16px 28px;
+}
+.mark{font-size:20px;font-weight:700;font-variation-settings:"wdth" 112;letter-spacing:-.01em}
+.hd{display:flex;align-items:center;gap:18px}
+.conn{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--acciaio)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--linea)}
+.conn.on .dot{background:var(--alga)}
+.conn.on{color:var(--inchiostro)}
+.batt{display:flex;align-items:center;gap:8px;font-size:15px;font-variant-numeric:tabular-nums;background:none;border:0;padding:4px 2px;color:var(--inchiostro)}
+.bi{width:30px;height:14px;border:2px solid var(--inchiostro);border-radius:4px;position:relative;padding:1px}
+.bi::after{content:"";position:absolute;right:-5px;top:3px;width:3px;height:4px;background:var(--inchiostro);border-radius:0 2px 2px 0}
+.bi i{display:block;height:100%;width:0;background:var(--inchiostro);border-radius:1px}
+.bolt{display:none;width:11px;height:15px;fill:var(--alga-t);margin-right:-4px}
+.batt.chg,.batt.full{color:var(--alga-t)}
+.batt.chg .bolt,.batt.full .bolt{display:block}
+.batt.chg .bi,.batt.full .bi{border-color:var(--alga-t)}
+.batt.chg .bi::after,.batt.full .bi::after{background:var(--alga-t)}
+.batt.chg .bi i,.batt.full .bi i{background:var(--alga)}
+@media (prefers-reduced-motion: no-preference){
+  .batt.chg .bi i{animation:chg 1.6s ease-in-out infinite}
+}
+@keyframes chg{50%{opacity:.45}}
+.btn{
+  border:1.5px solid var(--inchiostro);background:transparent;border-radius:10px;
+  padding:10px 16px;font-weight:600;font-size:16px;
+}
+.btn:hover{background:rgba(13,33,54,.07)}
+.btn.main{background:var(--inchiostro);color:var(--nebbia)}
+.btn.main:hover{background:#17314d}
+.btn.sm{padding:7px 12px;font-size:14px;border-radius:8px}
+
+main{
+  flex:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+  gap:40px;align-items:center;
+  width:100%;max-width:1220px;margin:0 auto;padding:4px 28px 32px;
+}
+.level{position:relative;width:100%;max-width:640px;aspect-ratio:1;justify-self:center}
+.level canvas{display:block;width:100%;height:100%}
+.veil{
+  position:absolute;inset:17%;border-radius:50%;background:rgba(245,248,250,.93);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  text-align:center;padding:24px;
+}
+.veil[hidden]{display:none}
+.veil h2{margin:0;font-size:24px;font-weight:700;font-variation-settings:"wdth" 108;line-height:1.15}
+.veil p{margin:0;color:var(--acciaio);font-size:15px;max-width:26ch}
+
+.read{display:flex;flex-direction:column;gap:6px;min-width:0}
+.lab{font-size:17px;font-weight:600;color:var(--acciaio);font-variation-settings:"wdth" 100}
+.num{
+  font-size:clamp(68px,10.5vw,150px);line-height:1;font-weight:620;
+  font-variation-settings:"wdth" 114;font-variant-numeric:tabular-nums;
+  letter-spacing:-.02em;white-space:nowrap;
+}
+.num small{font-size:.42em;font-weight:500;margin-left:.06em;color:var(--acciaio)}
+.num.ok{color:var(--alga-t)}
+.num.out{color:var(--boa-t)}
+.num.idle{color:var(--linea)}
+.sep{height:1.5px;background:var(--linea);margin:14px 0 10px}
+.state{font-size:21px;font-weight:600;min-height:1.4em;font-variation-settings:"wdth" 104}
+.state.ok{color:var(--alga-t)}
+.hint{font-size:15px;color:var(--acciaio);min-height:1.4em}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+.spark{display:block;width:100%;height:84px;margin-top:6px}
+.leg{font-size:13px;color:var(--acciaio);display:flex;gap:14px}
+.leg b{font-weight:700}
+
+dialog{
+  margin:0 0 0 auto;height:100vh;max-height:100vh;width:min(460px,100vw);
+  border:0;padding:0;background:var(--carta);color:var(--inchiostro);
+}
+dialog::backdrop{background:rgba(13,33,54,.38)}
+.sheet{padding:22px 24px 40px;display:flex;flex-direction:column;gap:26px}
+.sh{display:flex;align-items:center;justify-content:space-between}
+.sh h2{margin:0;font-size:22px;font-weight:700;font-variation-settings:"wdth" 108}
+.blk h3{margin:0 0 8px;font-size:16px;font-weight:700}
+.blk p{margin:6px 0;font-size:14px;color:var(--acciaio)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;font-variant-numeric:tabular-nums;margin:8px 0}
+.kv span:nth-child(odd){color:var(--acciaio)}
+.f{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;font-size:15px}
+.f input[type=number],.f input[type=text]{width:84px;padding:7px 9px;border:1.5px solid var(--linea);border-radius:8px;background:#fff}
+.seg{display:inline-flex;border:1.5px solid var(--inchiostro);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 12px;font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--inchiostro);color:var(--nebbia)}
+.f label{display:flex;align-items:center;gap:6px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:6px}
+th,td{text-align:right;padding:5px 4px;border-bottom:1px solid var(--linea)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--acciaio)}
+.note{font-size:13px;color:var(--boa-t)}
+
+@media (max-width:900px){
+  main{grid-template-columns:1fr;gap:20px;padding:0 18px 28px}
+  header{padding:14px 18px}
+  .level{max-width:min(100%,560px)}
+}
+@media (max-width:520px){
+  .hd{gap:10px}
+  .conn span{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="mark">R4P Pitch</div>
+  <div class="hd">
+    <div class="conn" id="conn"><i class="dot"></i><span id="connTxt">Non collegato</span></div>
+    <button class="batt" id="batt" title="Batteria"><svg class="bolt" viewBox="0 0 11 15" aria-hidden="true"><path d="M7 0 0 8.5h4.2L3.5 15 11 6H6.6z"/></svg><span class="bi"><i id="bfill"></i></span><span id="btxt">--</span></button>
+    <button class="btn sm" id="tools">Strumenti</button>
+  </div>
+</header>
+
+<main>
+  <div class="level" id="level">
+    <canvas id="cv" aria-label="Livella a bolla: la bolla mostra pitch e roll rispetto allo zero"></canvas>
+    <div class="veil" id="veil">
+      <h2 id="vt">Cerca il sensore</h2>
+      <p id="vp">Accendi il sensore e controlla che il Bluetooth del PC sia attivo.</p>
+      <button class="btn main" id="go">Cerca sensore</button>
+    </div>
+  </div>
+
+  <div class="read">
+    <div class="lab">Pitch</div>
+    <div class="num idle" id="np">+0,0<small>°</small></div>
+    <div class="sep"></div>
+    <div class="lab">Roll</div>
+    <div class="num idle" id="nr">+0,0<small>°</small></div>
+    <div class="sep"></div>
+    <div class="state" id="state" aria-live="polite">&nbsp;</div>
+    <div class="hint" id="hint">&nbsp;</div>
+    <div class="row">
+      <button class="btn main" id="zero" title="Scorciatoia: tasto Z">Azzera qui</button>
+      <button class="btn" id="save">Salva misura</button>
+    </div>
+    <canvas class="spark" id="sp" aria-hidden="true"></canvas>
+    <div class="leg"><span><b style="color:var(--azzurro)">pitch</b></span><span><b>roll</b></span><span>ultimi 30 secondi</span></div>
+  </div>
+</main>
+
+<dialog id="dlg">
+  <div class="sheet">
+    <div class="sh"><h2>Strumenti</h2><button class="btn sm" id="close">Chiudi</button></div>
+
+    <div class="blk">
+      <h3>Tolleranza e scala</h3>
+      <div class="f"><label>Tolleranza ± <input type="number" id="tol" min="0.1" max="5" step="0.1"> gradi</label></div>
+      <div class="f">Scala della livella
+        <span class="seg" id="seg">
+          <button data-s="2" aria-pressed="false">±2°</button>
+          <button data-s="5" aria-pressed="true">±5°</button>
+          <button data-s="10" aria-pressed="false">±10°</button>
+        </span>
+      </div>
+      <div class="f">
+        <label><input type="checkbox" id="ip"> Inverti pitch</label>
+        <label><input type="checkbox" id="ir"> Inverti roll</label>
+      </div>
+    </div>
+
+    <div class="blk">
+      <h3>Sensore</h3>
+      <div class="f"><button class="btn sm" id="cal">Calibra giroscopio</button></div>
+      <p id="calmsg">Tieni la scheda ferma per 3 secondi, poi premi Azzera qui.</p>
+      <div class="kv">
+        <span>Accelerometro (g)</span><span id="kA">--</span>
+        <span>Giroscopio (°/s)</span><span id="kG">--</span>
+        <span>Angolo del giroscopio (°)</span><span id="kI">--</span>
+      </div>
+      <p>Per verificare il giroscopio: premi Azzera qui, ruota la scheda di 90° attorno a un asse. Quell'asse deve dare circa 90.</p>
+      <p class="note" id="zn"></p>
+    </div>
+
+    <div class="blk">
+      <h3>Batteria</h3>
+      <div class="kv"><span>Tensione</span><span id="bV">--</span><span>Carica stimata</span><span id="bP">--</span><span>Stato</span><span id="bS">--</span></div>
+      <p id="bSrc"></p>
+      <p id="bN"></p>
+      <div class="f">Tensione misurata col tester <input type="text" id="bv" placeholder="3,87" inputmode="decimal"> <button class="btn sm" id="bcal">Calibra</button></div>
+    </div>
+
+    <div class="blk">
+      <h3>Misure salvate</h3>
+      <div class="f"><button class="btn sm" id="csv">Scarica CSV</button><button class="btn sm" id="clr">Cancella tutte</button></div>
+      <table><thead><tr><th>#</th><th>Pitch</th><th>Roll</th><th>Δ pitch</th><th>Δ roll</th></tr></thead><tbody id="tb"></tbody></table>
+      <p>Δ è la differenza rispetto alla misura precedente.</p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+var SVC='4fafc201-1fb5-459e-8fcc-c5c9c331914b';
+var DAT='beb5483e-36e1-4688-b7f5-ea07361b26a8';
+var CMD='beb5483f-36e1-4688-b7f5-ea07361b26a8';
+var C={carta:'#F5F8FA',linea:'#BFCCD7',acciaio:'#4F6274',ink:'#0D2136',azzurro:'#2E7DD1',alga:'#0F9F86',boa:'#F2542D'};
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+var S={dev:null,cmd:null,connected:false,ever:false,last:null,
+  zp:0,zr:0,zg:[0,0,0],zeroSet:false,
+  sp:0,sr:0,have:false,H:[],meas:[],
+  tol:0.5,scale:5,ip:1,ir:1,bc:1,vb:0,wasOk:false,pulseT:-9999,
+  bh:[],bt:0,chgH:false,cs:'no'};
+
+function $(i){return document.getElementById(i)}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,String(v))}catch(e){return null}}
+
+(function load(){
+  var t=parseFloat(ls('r4p_tol'));if(t>0)S.tol=t;
+  var sc=parseInt(ls('r4p_scale'),10);if(sc===2||sc===5||sc===10)S.scale=sc;
+  if(ls('r4p_ip')==='-1')S.ip=-1;
+  if(ls('r4p_ir')==='-1')S.ir=-1;
+  var b=parseFloat(ls('r4p_bcal'));if(b>0)S.bc=b;
+})();
+
+function fs(x,n){
+  var lim=0.5*Math.pow(10,-n);
+  if(Math.abs(x)<lim)x=0;
+  return (x<0?'−':'+')+Math.abs(x).toFixed(n).replace('.',',');
+}
+function fc(x){return x.toFixed(2)}
+
+/* ---------- collegamento ---------- */
+function veil(show,title,text,btn){
+  var v=$('veil');
+  v.hidden=!show;
+  if(show){$('vt').textContent=title;$('vp').textContent=text;$('go').textContent=btn}
+}
+function setConn(on,txt){
+  $('conn').className='conn'+(on?' on':'');
+  $('connTxt').textContent=txt;
+}
+
+async function connect(){
+  if(!navigator.bluetooth){
+    veil(true,'Serve Chrome o Edge','Questo browser non supporta il Bluetooth. Apri la pagina con Chrome o Edge.','Riprova');
+    return;
+  }
+  try{
+    if(!S.dev){
+      S.dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'R4P'}],optionalServices:[SVC]});
+      S.dev.addEventListener('gattserverdisconnected',onDisc);
+    }
+    setConn(false,'Mi collego…');
+    $('go').disabled=true;
+    var srv=await S.dev.gatt.connect();
+    var sv=await srv.getPrimaryService(SVC);
+    var dc=await sv.getCharacteristic(DAT);
+    S.cmd=await sv.getCharacteristic(CMD);
+    dc.addEventListener('characteristicvaluechanged',onData);
+    await dc.startNotifications();
+    S.connected=true;S.ever=true;S.have=false;S.H=[];S.bh=[];S.chgH=false;
+    setConn(true,S.dev.name||'R4P_Pitch');
+    veil(false);
+  }catch(e){
+    S.connected=false;
+    var cancelled=(e&&e.name==='NotFoundError');
+    if(!cancelled){S.dev=null}
+    setConn(false,'Non collegato');
+    veil(true,cancelled?'Cerca il sensore':'Non riesco a collegarmi',
+      cancelled?'Scegli R4P_Pitch dall\'elenco. Accendi il sensore e controlla il Bluetooth del PC.':'Controlla che il sensore sia acceso e vicino al PC, poi riprova.','Cerca sensore');
+  }
+  $('go').disabled=false;
+}
+function onDisc(){
+  S.connected=false;S.cmd=null;
+  setConn(false,'Collegamento perso');
+  veil(true,'Collegamento perso','Il sensore non risponde più. Controlla che sia acceso.','Ricollega');
+}
+
+/* ---------- dati ---------- */
+function onData(ev){
+  var v=ev.target.value;
+  if(v.byteLength<25)return;
+  var d={
+    pa:v.getInt16(0,true)/100,ra:v.getInt16(2,true)/100,
+    gx:v.getInt16(4,true)/10,gy:v.getInt16(6,true)/10,gz:v.getInt16(8,true)/10,
+    ax:v.getInt16(10,true)/1000,ay:v.getInt16(12,true)/1000,az:v.getInt16(14,true)/1000,
+    mv:v.getUint16(16,true),
+    gi:[v.getInt16(18,true)/10,v.getInt16(20,true)/10,v.getInt16(22,true)/10],
+    fl:v.getUint8(24)
+  };
+  S.last=d;
+  var p=(d.pa-S.zp)*S.ip, r=(d.ra-S.zr)*S.ir;
+  S.rp=p;S.rr=r;
+  if(!S.have){S.sp=p;S.sr=r;S.have=true}
+  else{S.sp+=(p-S.sp)*0.4;S.sr+=(r-S.sr)*0.4}
+  S.H.push([p,r]);
+  if(S.H.length>600)S.H.shift();
+  ui();
+}
+
+function battPct(x){
+  var tv=[3.30,3.60,3.70,3.80,3.90,4.00,4.10,4.20],tp=[0,10,25,50,65,80,92,100];
+  if(x<=tv[0])return 0;
+  if(x>=tv[7])return 100;
+  for(var i=1;i<8;i++){if(x<=tv[i])return Math.round(tp[i-1]+(x-tv[i-1])/(tv[i]-tv[i-1])*(tp[i]-tp[i-1]))}
+  return 100;
+}
+
+/* Stato di carica.
+   'chg' in carica, 'full' carica completa, 'usb' alimentato da USB (in carica, % non leggibile), 'no' a batteria.
+   Fonte 1 (precisa): firmware con i pin CHRG/STDBY del TP4056 -> flag bit2 = pin collegati, bit3 = in carica, bit4 = completa.
+   Fonte 2 (stima): tensione oltre 4,35 V = USB; oppure salto in su della tensione e salita costante. */
+function avg(a,i,j){var s=0;for(var k=i;k<j;k++)s+=a[k];return s/(j-i)}
+function chgState(d,vb){
+  if(d.fl&4){S.chgSrc='pin';return (d.fl&16)?'full':((d.fl&8)?'chg':'no')}
+  S.chgSrc='v';
+  if(vb<0.5)return 'no';
+  if(vb>4.35)return 'usb';
+  var now=performance.now();
+  if(now-S.bt>=1000){S.bt=now;S.bh.push(vb);if(S.bh.length>240)S.bh.shift()}
+  var h=S.bh,n=h.length;
+  if(n>=20){
+    var jump=avg(h,n-5,n)-avg(h,n-20,n-15);   // confronto con 15 s fa
+    if(jump>0.06)S.chgH=true;                   // caricatore collegato: salto in su
+    if(jump<-0.06)S.chgH=false;                 // scollegato: salto in giù
+  }
+  if(n>=180){
+    var slope=avg(h,n-10,n)-avg(h,n-180,n-170); // salita negli ultimi 3 minuti
+    if(slope>0.03)S.chgH=true;
+    else if(slope<0)S.chgH=false;
+  }
+  if(!S.chgH)return 'no';
+  return vb>=4.17?'full':'chg';
+}
+var CS_TXT={chg:'In carica',full:'Carica completa',usb:'In carica (USB)',no:'A batteria'};
+
+function ui(){
+  var d=S.last;if(!d)return;
+  var okp=Math.abs(S.sp)<=S.tol, okr=Math.abs(S.sr)<=S.tol;
+  var both=okp&&okr;
+  var far=Math.hypot(S.sp,S.sr)>S.scale;
+  $('np').innerHTML=fs(S.sp,1)+'<small>°</small>';
+  $('nr').innerHTML=fs(S.sr,1)+'<small>°</small>';
+  $('np').className='num '+(okp?'ok':(Math.abs(S.sp)>S.scale?'out':''));
+  $('nr').className='num '+(okr?'ok':(Math.abs(S.sr)>S.scale?'out':''));
+  var st=$('state');
+  if(both){st.textContent='In tolleranza';st.className='state ok'}
+  else{
+    var parts=[];
+    if(!okp)parts.push('pitch '+fs(S.sp,1)+'°');
+    if(!okr)parts.push('roll '+fs(S.sr,1)+'°');
+    st.textContent='Fuori tolleranza: '+parts.join(' e ');
+    st.className='state';
+  }
+  $('hint').textContent=S.zeroSet?('Tolleranza ±'+String(S.tol).replace('.',',')+'° · scala ±'+S.scale+'°'):'Zero non impostato: gli angoli sono assoluti. Premi Azzera qui.';
+  if(both&&!S.wasOk)S.pulseT=performance.now();
+  S.wasOk=both;
+
+  var vb=d.mv/1000*2*S.bc;S.vb=vb;
+  var cs=chgState(d,vb);S.cs=cs;
+  var bt=$('btxt'),bf=$('bfill'),bb=$('batt');
+  bb.className='batt'+((cs==='chg'||cs==='usb')?' chg':(cs==='full'?' full':''));
+  bb.title='Batteria: '+CS_TXT[cs].toLowerCase();
+  if(vb<0.5){bt.textContent='--';bf.style.width='0'}
+  else if(cs==='usb'){bt.textContent='In carica';bf.style.width='100%'}
+  else if(cs==='full'){bt.textContent='100%';bf.style.width='100%'}
+  else{var pc=battPct(vb);bt.textContent=pc+'%';bf.style.width=pc+'%'}
+
+  if($('dlg').open)drawerVals(d);
+  spark();
+}
+
+function drawerVals(d){
+  $('kA').textContent=fs(d.ax,2)+'  '+fs(d.ay,2)+'  '+fs(d.az,2);
+  $('kG').textContent=fs(d.gx,1)+'  '+fs(d.gy,1)+'  '+fs(d.gz,1);
+  $('kI').textContent=fs(d.gi[0]-S.zg[0],1)+'  '+fs(d.gi[1]-S.zg[1],1)+'  '+fs(d.gi[2]-S.zg[2],1);
+  $('zn').textContent=(d.fl&2)?'':'Asse Z escluso: gli angoli sono calcolati con gli assi X e Y e valgono vicino all\'orizzontale.';
+  var vb=S.vb,pc='--',nt='';
+  if(vb<0.5){$('bV').textContent='--';nt='Batteria non collegata o partitore interrotto.'}
+  else if(vb>4.35){$('bV').textContent=vb.toFixed(2).replace('.',',')+' V';nt='Oltre 4,3 V: stai leggendo i 5 V dell\'USB, non la batteria. Per vedere la carica reale scollega l\'USB: la pagina resta collegata via Bluetooth.'}
+  else{$('bV').textContent=vb.toFixed(2).replace('.',',')+' V';pc=battPct(vb)+'%';
+    if(S.cs==='chg')nt='Durante la carica la tensione sale: la percentuale è più alta di quella reale.';
+    else if(vb<3.3)nt='Batteria quasi scarica.'}
+  $('bP').textContent=pc;
+  $('bN').textContent=nt;
+  $('bS').textContent=vb<0.5&&S.chgSrc!=='pin'?'--':CS_TXT[S.cs];
+  $('bSrc').textContent=S.chgSrc==='pin'?'Stato letto dal caricabatterie.':'Stato stimato dalla tensione: la carica viene riconosciuta entro 15–20 secondi dal collegamento del cavo.';
+}
+
+/* ---------- azioni ---------- */
+function zero(){
+  if(!S.last){flash('Collega prima il sensore');return}
+  S.zp=S.last.pa;S.zr=S.last.ra;S.zg=S.last.gi.slice();
+  S.zeroSet=true;S.H=[];S.have=false;
+  flash('Zero impostato');
+  ui();
+}
+var ft=null;
+function flash(t){
+  var h=$('hint');h.textContent=t;
+  clearTimeout(ft);ft=setTimeout(function(){if(S.last)ui()},2200);
+}
+async function calGyro(){
+  if(!S.cmd){$('calmsg').textContent='Collega prima il sensore.';return}
+  try{
+    await S.cmd.writeValue(new Uint8Array([67]));
+    $('calmsg').textContent='Calibrazione in corso: tieni la scheda ferma per 3 secondi.';
+    setTimeout(function(){$('calmsg').textContent='Giroscopio calibrato. Ora premi Azzera qui.';S.H=[]},3000);
+  }catch(e){$('calmsg').textContent='Errore: '+e.message}
+}
+function bcal(){
+  var x=parseFloat($('bv').value.replace(',','.'));
+  if(!S.last||!(x>=2.5&&x<=4.5)){$('bN').textContent='Collega il sensore e scrivi una tensione tra 2,5 e 4,5 V.';return}
+  var raw=S.last.mv/1000*2;
+  if(raw<0.5){$('bN').textContent='Batteria non collegata.';return}
+  S.bc=x/raw;ls('r4p_bcal',S.bc);
+  $('bN').textContent='Batteria calibrata.';
+}
+function save(){
+  if(!S.last){flash('Collega prima il sensore');return}
+  S.meas.push({p:S.rp,r:S.rr});
+  table();
+  flash('Misura '+S.meas.length+' salvata');
+}
+function table(){
+  var h='';
+  for(var i=0;i<S.meas.length;i++){
+    var m=S.meas[i],dp='',dr='';
+    if(i>0){dp=fs(m.p-S.meas[i-1].p,1);dr=fs(m.r-S.meas[i-1].r,1)}
+    h+='<tr><td>'+(i+1)+'</td><td>'+fs(m.p,1)+'</td><td>'+fs(m.r,1)+'</td><td>'+dp+'</td><td>'+dr+'</td></tr>';
+  }
+  $('tb').innerHTML=h;
+}
+function csv(){
+  if(!S.meas.length)return;
+  var t='n;pitch;roll;diff_pitch_prec;diff_roll_prec\n';
+  for(var i=0;i<S.meas.length;i++){
+    var m=S.meas[i],dp='',dr='';
+    if(i>0){dp=(m.p-S.meas[i-1].p).toFixed(2);dr=(m.r-S.meas[i-1].r).toFixed(2)}
+    t+=(i+1)+';'+m.p.toFixed(2)+';'+m.r.toFixed(2)+';'+dp+';'+dr+'\n';
+  }
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));
+  a.download='r4p_misure.csv';a.click();
+}
+
+/* ---------- livella ---------- */
+var cv=$('cv'),ctx=cv.getContext('2d'),SZ=0,dpr=1,bx=null,by=null,trail=[];
+function resize(){
+  var s=Math.round(cv.clientWidth);
+  if(!s)return;
+  dpr=window.devicePixelRatio||1;
+  cv.width=Math.round(s*dpr);cv.height=Math.round(s*dpr);SZ=s;bx=null;trail=[];
+}
+function fdeg(x){return (Math.round(x*10)/10).toString().replace('.',',')+'°'}
+
+function draw(t){
+  requestAnimationFrame(draw);
+  var s=SZ;if(!s)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,s,s);
+  var m=Math.max(36,s*0.075),cx=s/2,cy=s/2,R=s/2-m;
+  var fz=Math.max(11,Math.round(s*0.022));
+  ctx.font='500 '+fz+'px Archivo,system-ui,sans-serif';
+
+  ctx.beginPath();ctx.arc(cx,cy,R,0,6.2832);ctx.fillStyle=C.carta;ctx.fill();
+
+  var step=S.scale===2?0.5:(S.scale===5?1:2),n=Math.round(S.scale/step);
+  ctx.lineWidth=1;ctx.strokeStyle=C.linea;
+  for(var i=1;i<n;i++){ctx.beginPath();ctx.arc(cx,cy,R*i/n,0,6.2832);ctx.stroke()}
+  ctx.beginPath();ctx.moveTo(cx-R,cy);ctx.lineTo(cx+R,cy);ctx.moveTo(cx,cy-R);ctx.lineTo(cx,cy+R);ctx.stroke();
+
+  var tr=Math.min(R,S.tol/S.scale*R);
+  ctx.beginPath();ctx.arc(cx,cy,tr,0,6.2832);
+  ctx.fillStyle='rgba(15,159,134,.15)';ctx.fill();
+  ctx.lineWidth=1.5;ctx.strokeStyle=C.alga;ctx.stroke();
+
+  ctx.fillStyle=C.acciaio;ctx.textAlign='left';ctx.textBaseline='middle';
+  for(var j=1;j<=n;j++){ctx.fillText(fdeg(step*j),cx+6,cy-R*j/n+fz*0.9)}
+
+  var k=Math.hypot(S.sr,S.sp)/S.scale,out=k>1,kk=out?1/k:1;
+  var tx=cx+S.sr*kk/S.scale*R,ty=cy-S.sp*kk/S.scale*R;
+  if(!S.connected||!S.have){tx=cx;ty=cy}
+  if(bx===null){bx=tx;by=ty}
+  bx+=(tx-bx)*0.3;by+=(ty-by)*0.3;
+  var br=Math.max(10,s*0.03);
+
+  trail.push([bx,by]);if(trail.length>34)trail.shift();
+  if(S.connected&&S.have){
+    ctx.lineCap='round';ctx.lineWidth=br*0.9;
+    for(var q=1;q<trail.length;q++){
+      ctx.strokeStyle='rgba(46,125,209,'+(0.28*q/trail.length).toFixed(3)+')';
+      ctx.beginPath();ctx.moveTo(trail[q-1][0],trail[q-1][1]);ctx.lineTo(trail[q][0],trail[q][1]);ctx.stroke();
+    }
+  }
+
+  var ok=S.connected&&S.have&&Math.abs(S.sp)<=S.tol&&Math.abs(S.sr)<=S.tol;
+  if(!reduce){
+    var e=(t-S.pulseT)/650;
+    if(e>=0&&e<1){
+      ctx.beginPath();ctx.arc(cx,cy,tr+(R-tr)*0.3*e,0,6.2832);
+      ctx.lineWidth=3;ctx.strokeStyle='rgba(15,159,134,'+(0.7*(1-e)).toFixed(3)+')';ctx.stroke();
+    }
+  }
+
+  ctx.beginPath();ctx.arc(cx,cy,R,0,6.2832);
+  if(out&&S.connected){ctx.lineWidth=4;ctx.strokeStyle=C.boa}
+  else{ctx.lineWidth=1.5;ctx.strokeStyle=C.linea}
+  ctx.stroke();
+
+  ctx.beginPath();ctx.arc(bx,by,br,0,6.2832);
+  ctx.fillStyle=(!S.connected||!S.have)?C.linea:(out?C.boa:(ok?C.alga:C.azzurro));ctx.fill();
+  ctx.beginPath();ctx.arc(bx-br*0.3,by-br*0.32,br*0.28,0,6.2832);
+  ctx.fillStyle='rgba(255,255,255,.55)';ctx.fill();
+
+  ctx.fillStyle=C.acciaio;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('pitch +',cx,m/2);
+  ctx.fillText('pitch −',cx,s-m/2);
+  ctx.fillText('roll −',m/2,cy);
+  ctx.fillText('roll +',s-m/2,cy);
+}
+
+/* ---------- grafico 30 s ---------- */
+var sc=$('sp'),sx=sc.getContext('2d');
+function spark(){
+  var w=sc.clientWidth,h=sc.clientHeight,d=window.devicePixelRatio||1;
+  if(!w||!h)return;
+  if(sc.width!==Math.round(w*d)||sc.height!==Math.round(h*d)){sc.width=Math.round(w*d);sc.height=Math.round(h*d)}
+  sx.setTransform(d,0,0,d,0,0);sx.clearRect(0,0,w,h);
+  var mx=Math.max(1.5*S.tol,1);
+  for(var i=0;i<S.H.length;i++){mx=Math.max(mx,Math.abs(S.H[i][0]),Math.abs(S.H[i][1]))}
+  mx*=1.15;
+  var y=function(v){return h/2-v/mx*(h/2-4)};
+  sx.fillStyle='rgba(15,159,134,.15)';
+  sx.fillRect(0,y(S.tol),w,y(-S.tol)-y(S.tol));
+  sx.strokeStyle=C.linea;sx.lineWidth=1;
+  sx.beginPath();sx.moveTo(0,h/2);sx.lineTo(w,h/2);sx.stroke();
+  var cols=[C.azzurro,C.ink];
+  for(var k=0;k<2;k++){
+    sx.strokeStyle=cols[k];sx.lineWidth=2;sx.lineJoin='round';sx.beginPath();
+    for(var j=0;j<S.H.length;j++){
+      var px=j*(w/600),py=y(S.H[j][k]);
+      if(j===0)sx.moveTo(px,py);else sx.lineTo(px,py);
+    }
+    sx.stroke();
+  }
+}
+
+/* ---------- impostazioni e eventi ---------- */
+function seg(){
+  var b=document.querySelectorAll('#seg button');
+  for(var i=0;i<b.length;i++){b[i].setAttribute('aria-pressed',parseInt(b[i].getAttribute('data-s'),10)===S.scale?'true':'false')}
+}
+$('go').addEventListener('click',connect);
+$('zero').addEventListener('click',zero);
+$('save').addEventListener('click',save);
+$('tools').addEventListener('click',function(){$('dlg').showModal();if(S.last)drawerVals(S.last)});
+$('batt').addEventListener('click',function(){$('dlg').showModal();if(S.last)drawerVals(S.last)});
+$('close').addEventListener('click',function(){$('dlg').close()});
+$('dlg').addEventListener('click',function(e){if(e.target===$('dlg'))$('dlg').close()});
+$('cal').addEventListener('click',calGyro);
+$('bcal').addEventListener('click',bcal);
+$('csv').addEventListener('click',csv);
+$('clr').addEventListener('click',function(){S.meas=[];table()});
+$('tol').value=S.tol;
+$('tol').addEventListener('change',function(){
+  var x=parseFloat($('tol').value.replace(',','.'));
+  if(x>0&&x<=5){S.tol=x;ls('r4p_tol',x);ui()}else{$('tol').value=S.tol}
+});
+$('seg').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  S.scale=parseInt(b.getAttribute('data-s'),10);ls('r4p_scale',S.scale);seg();if(S.last)ui();
+});
+$('ip').checked=S.ip===-1;$('ir').checked=S.ir===-1;
+$('ip').addEventListener('change',function(){S.ip=$('ip').checked?-1:1;ls('r4p_ip',S.ip);S.H=[];S.have=false});
+$('ir').addEventListener('change',function(){S.ir=$('ir').checked?-1:1;ls('r4p_ir',S.ir);S.H=[];S.have=false});
+document.addEventListener('keydown',function(e){
+  if(e.key!=='z'&&e.key!=='Z')return;
+  if($('dlg').open)return;
+  var tg=e.target&&e.target.tagName;
+  if(tg==='INPUT'||tg==='TEXTAREA')return;
+  zero();
+});
+seg();
+if(window.ResizeObserver){new ResizeObserver(resize).observe($('level'))}
+window.addEventListener('resize',resize);
+resize();
+requestAnimationFrame(draw);
+if(!navigator.bluetooth){veil(true,'Serve Chrome o Edge','Questo browser non supporta il Bluetooth. Apri la pagina con Chrome o Edge.','Riprova')}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+}
+})();
+</script>
+</body>
+</html>
